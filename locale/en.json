@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Chrome debug link",
-    "description": "Shows the Chrome DevTools debugging link in the sidebar footer: green when connected, gray when not. Clicking it starts a connection; Chrome asks for permission once and every session reuses that link.",
+    "description": "Shows the Chrome DevTools debugging link at the top right of the session header, beside the button that opens the right sidebar: green when connected, gray when not. Clicking it starts a connection; Chrome asks for permission once and every session reuses that link.",
     "detail": "docs/DETAIL.md"
   },
   "label": "Chrome debug link"

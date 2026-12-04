@@ -2,7 +2,7 @@
   "name": "@local/dsh-chrome-link",
   "version": "1.0.0",
   "private": true,
-  "description": "Sidebar button that shows whether the Chrome DevTools MCP link is up and establishes it on click.",
+  "description": "Header button that shows whether the Chrome DevTools MCP link is up and establishes it on click.",
   "type": "module",
   "exports": {
     ".": "./index.js",

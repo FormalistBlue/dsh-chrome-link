@@ -15,5 +15,5 @@
         toolName: mcp__chrome-devtools__list_pages
         # 点按钮后等你在 Chrome 里点 Allow 的时间；超时只回一个可读错误。
         connectTimeoutMs: 120000
-        # 状态缓存：同一秒内的多次轮询只探测一次。
-        statusCacheMs: 1500
+        # 状态缓存：短时间内的多次轮询只探测一次，且低于前端连接中的 1s 快速轮询周期。
+        statusCacheMs: 800
