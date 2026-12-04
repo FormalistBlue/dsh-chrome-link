@@ -2,7 +2,7 @@
  * Chrome DevTools 连接状态控件（Client 半边）。
  *
  * 统一固定在侧栏左下角的 `sidebar.footer.action`（与 Settings、cost-meter 同排，全页面位置一致）：
- *   - 36×36 状态图标按钮：通过 Chrome 图标配色、底色边框与右下角状态徽标直观区分连接状态；
+ *   - 默认宽屏胶囊样式：Chrome 图标 + 直观状态文案 + 状态指示点，无需悬停即可一眼识别连接状态；
  *   - 悬停 / 键盘聚焦：向上弹出结构化状态卡片（DSH MCP ↔ Chrome 链路图、CDP 端口/PID、错误详情与操作提示）。
  *
  * 状态只读 Host 的 `/chrome-link/status`（被动端口/进程探测，不碰浏览器），所以轮询不会弹框。
@@ -39,6 +39,16 @@ window.__ModuleLoader__.load({
     const DICT = {
       zh: {
         label: 'Chrome 调试连接',
+        // 胶囊短文案
+        'short-connected': '已连接',
+        'short-connecting': '等待授权…',
+        'short-checking': '检测中…',
+        'short-idle': '未连接',
+        'short-no-chrome': '无 Chrome',
+        'short-no-mcp': '无 MCP',
+        'short-error': '连接失败',
+        'short-unknown': '状态未知',
+        'short-loading': '读取中…',
         // 状态卡片徽章
         'badge-connected': '已连通',
         'badge-connecting': '等待授权',
@@ -84,6 +94,16 @@ window.__ModuleLoader__.load({
       },
       en: {
         label: 'Chrome debug link',
+        // Pill short labels
+        'short-connected': 'Linked',
+        'short-connecting': 'Allow…',
+        'short-checking': 'Checking…',
+        'short-idle': 'Unlinked',
+        'short-no-chrome': 'No Chrome',
+        'short-no-mcp': 'No MCP',
+        'short-error': 'Failed',
+        'short-unknown': 'Unknown',
+        'short-loading': 'Loading…',
         // Card badges
         'badge-connected': 'Connected',
         'badge-connecting': 'Waiting',
@@ -133,50 +153,59 @@ window.__ModuleLoader__.load({
     let translate = (key) => DICT.zh[key] ?? key
 
     const STYLES = [
-      // ---- 侧栏底部容器（对齐 36×36 footer action 槽位） ----
-      '.dl-wrap{position:relative;flex:0 0 36px;align-self:center;width:36px;height:36px;margin:4px 2px;box-sizing:border-box}',
+      // ---- 侧栏底部容器（垂直对齐 36px footer 槽位，宽度自适应胶囊内容） ----
+      '.dl-wrap{position:relative;display:inline-flex;align-items:center;flex:0 0 auto;align-self:center;',
+      'height:36px;margin:4px 2px;box-sizing:border-box}',
 
-      // ---- 36×36 状态图标按钮 ----
-      '.dl-chip{box-sizing:border-box;position:relative;display:grid;place-items:center;width:36px;height:36px;',
-      'padding:0;border-radius:var(--dsw-radius-md,12px);border:1px solid transparent;',
-      'background:transparent;color:var(--dsw-alias-label-secondary,#5f6368);',
-      'cursor:pointer;user-select:none;',
+      // ---- 默认宽屏状态胶囊（Chrome 图标 + 状态文案 + 状态指示点） ----
+      '.dl-chip{box-sizing:border-box;position:relative;display:inline-flex;align-items:center;gap:6px;flex:none;',
+      'height:32px;padding:0 10px 0 7px;border-radius:999px;border:1px solid rgba(128,128,128,.22);',
+      'background:rgba(128,128,128,.07);color:var(--dsw-alias-label-secondary,#5f6368);',
+      'font-family:inherit;font-size:12px;font-weight:500;line-height:1;letter-spacing:-.01em;',
+      'white-space:nowrap;cursor:pointer;user-select:none;',
       'transition:background-color .16s ease,border-color .16s ease,color .16s ease,transform .12s ease}',
-      '.dl-chip:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.12));',
-      'border-color:rgba(128,128,128,.22);color:var(--dsw-alias-label-primary)}',
+      '.dl-chip:hover{background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.14));',
+      'border-color:rgba(128,128,128,.36);color:var(--dsw-alias-label-primary)}',
       '.dl-chip:active{transform:translateY(.5px)}',
-      '.dl-chip:focus-visible{outline:2px solid var(--dsw-alias-accent,#4a7dff);outline-offset:-2px}',
+      '.dl-chip:focus-visible{outline:2px solid var(--dsw-alias-accent,#4a7dff);outline-offset:1px}',
 
       // ---- 状态配色 ----
-      '.dl-chip[data-state="connected"]{background:rgba(34,160,107,.11);border-color:rgba(34,160,107,.28)}',
-      '.dl-chip[data-state="connected"]:hover{background:rgba(34,160,107,.18);border-color:rgba(34,160,107,.44)}',
+      '.dl-chip[data-state="connected"]{background:rgba(34,160,107,.11);border-color:rgba(34,160,107,.28);',
+      'color:var(--dsw-static-green-500,#22a06b)}',
+      '.dl-chip[data-state="connected"]:hover{background:rgba(34,160,107,.18);border-color:rgba(34,160,107,.44);',
+      'color:var(--dsw-static-green-500,#22a06b)}',
 
-      '.dl-chip[data-state="connecting"]{background:rgba(214,139,0,.13);border-color:rgba(214,139,0,.36);cursor:progress}',
-      '.dl-chip[data-state="connecting"]:hover{background:rgba(214,139,0,.20);border-color:rgba(214,139,0,.48)}',
+      '.dl-chip[data-state="connecting"]{background:rgba(214,139,0,.12);border-color:rgba(214,139,0,.36);',
+      'color:var(--dsw-static-amber-500,#d68b00);cursor:progress}',
+      '.dl-chip[data-state="connecting"]:hover{background:rgba(214,139,0,.19);border-color:rgba(214,139,0,.48);',
+      'color:var(--dsw-static-amber-500,#d68b00)}',
 
       '.dl-chip[data-state="checking"]{cursor:progress}',
 
-      '.dl-chip[data-state="error"]{background:rgba(217,48,37,.11);border-color:rgba(217,48,37,.32);',
+      '.dl-chip[data-state="error"]{background:rgba(217,48,37,.10);border-color:rgba(217,48,37,.32);',
       'color:var(--dsw-static-red-500,#d93025)}',
-      '.dl-chip[data-state="error"]:hover{background:rgba(217,48,37,.18);border-color:rgba(217,48,37,.46);',
+      '.dl-chip[data-state="error"]:hover{background:rgba(217,48,37,.17);border-color:rgba(217,48,37,.46);',
       'color:var(--dsw-static-red-500,#d93025)}',
 
-      '.dl-chip[data-state="no-chrome"],.dl-chip[data-state="no-mcp"]{border-style:dashed;',
-      'border-color:rgba(128,128,128,.26);color:var(--dsw-alias-label-tertiary,#8c9196)}',
+      '.dl-chip[data-state="no-chrome"],.dl-chip[data-state="no-mcp"]{background:transparent;',
+      'border-style:dashed;border-color:rgba(128,128,128,.26);',
+      'color:var(--dsw-alias-label-tertiary,#8c9196)}',
       '.dl-chip[data-state="no-chrome"]:hover,.dl-chip[data-state="no-mcp"]:hover{',
       'background:var(--dsw-alias-interactive-bg-hover,rgba(128,128,128,.10));',
       'border-color:rgba(128,128,128,.40);color:var(--dsw-alias-label-secondary)}',
 
-      // ---- 图标与右下角状态徽标 ----
-      '.dl-ico{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px}',
-      '.dl-dot{box-sizing:border-box;position:absolute;right:5px;bottom:5px;width:8px;height:8px;border-radius:999px;',
-      'box-shadow:0 0 0 2px var(--dsw-alias-bg-layer-1,#fff)}',
-      '.dl-dot[data-tone="green"]{background:var(--dsw-static-green-500,#22a06b)}',
-      '.dl-dot[data-tone="amber"]{background:var(--dsw-static-amber-500,#d68b00);animation:dl-pulse 1.15s ease-in-out infinite}',
-      '.dl-dot[data-tone="red"]{background:var(--dsw-static-red-500,#d93025)}',
-      '.dl-dot[data-tone="idle"]{background:var(--dsw-alias-bg-layer-1,#fff);',
-      'border:2px solid var(--dsw-alias-label-tertiary,#9aa0a6)}',
-      '.dl-dot[data-tone="muted"]{background:var(--dsw-alias-label-tertiary,#9aa0a6);opacity:.65}',
+      // ---- 图标、标签与状态点 ----
+      '.dl-ico{display:inline-flex;align-items:center;justify-content:center;flex:none;width:17px;height:17px}',
+      '.dl-label{line-height:1}',
+      '.dl-dot{box-sizing:border-box;flex:none;width:6px;height:6px;border-radius:999px}',
+      '.dl-dot[data-tone="green"]{background:var(--dsw-static-green-500,#22a06b);',
+      'box-shadow:0 0 0 2px rgba(34,160,107,.22)}',
+      '.dl-dot[data-tone="amber"]{background:var(--dsw-static-amber-500,#d68b00);',
+      'box-shadow:0 0 0 2px rgba(214,139,0,.22);animation:dl-pulse 1.15s ease-in-out infinite}',
+      '.dl-dot[data-tone="red"]{background:var(--dsw-static-red-500,#d93025);',
+      'box-shadow:0 0 0 2px rgba(217,48,37,.22)}',
+      '.dl-dot[data-tone="idle"]{background:transparent;border:1.5px solid var(--dsw-alias-label-tertiary,#9aa0a6)}',
+      '.dl-dot[data-tone="muted"]{background:var(--dsw-alias-label-tertiary,#9aa0a6);opacity:.6}',
 
       // ---- SVG 旋转动画 ----
       '.dl-spin{transform-origin:12px 12px;animation:dl-spin 1s linear infinite}',
@@ -293,6 +322,13 @@ window.__ModuleLoader__.load({
       return 'muted'
     }
 
+    function shortLabel(visualState, unreachable) {
+      if (visualState === 'unknown') {
+        return translate(unreachable ? 'short-unknown' : 'short-loading')
+      }
+      return translate(`short-${visualState}`)
+    }
+
     function badgeLabel(visualState, unreachable) {
       if (visualState === 'unknown') {
         return translate(unreachable ? 'badge-unknown' : 'badge-loading')
@@ -341,7 +377,7 @@ window.__ModuleLoader__.load({
      * - idle / checking / error / unknown：极简线性 Chrome 图标（checking 叠加旋转探测弧）；
      * - no-chrome / no-mcp：弱化线性 Chrome 图标（no-chrome 带离线斜线）。
      */
-    function ChromeIcon({ visualState, size = 20 }) {
+    function ChromeIcon({ visualState, size = 17 }) {
       const colorized = visualState === 'connected' || visualState === 'connecting'
       const spinning = visualState === 'connecting' || visualState === 'checking'
       const slashed = visualState === 'no-chrome'
@@ -524,7 +560,7 @@ window.__ModuleLoader__.load({
       return usePortal ? createPortal(card, document.body) : card
     }
 
-    /** 侧栏左下角 Chrome 调试连接状态按钮。 */
+    /** 侧栏左下角 Chrome 调试连接状态胶囊按钮。 */
     function ChromeLinkButton() {
       const [snapshot, setSnapshot] = React.useState({
         state: 'unknown',
@@ -829,8 +865,9 @@ window.__ModuleLoader__.load({
           onBlur: closePopover,
         },
           h('span', { className: 'dl-ico' },
-            h(ChromeIcon, { visualState, size: 20 }),
+            h(ChromeIcon, { visualState, size: 17 }),
           ),
+          h('span', { className: 'dl-label' }, shortLabel(visualState, unreachable)),
           h('span', { className: 'dl-dot', 'data-tone': tone }),
         ),
         popoverOpen
