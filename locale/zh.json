@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Chrome 调试连接",
-    "description": "在会话标题栏右上角（「打开右侧边栏」按钮旁）显示 Chrome DevTools 调试连接状态：绿点已连接、灰点未连接；点一下触发连接，Chrome 会弹一次授权框，允许后整个 DSH 会话复用这条连接。",
+    "description": "在侧栏左下角统一显示 Chrome DevTools 调试连接状态，悬停可查看 DSH MCP ↔ Chrome 链路、CDP 端口与进程详情。点一下触发连接，Chrome 授权一次后整个 DSH 会话复用这条连接。",
     "detail": "docs/DETAIL.md"
   },
   "label": "Chrome 调试连接"

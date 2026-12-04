@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Chrome debug link",
-    "description": "Shows the Chrome DevTools debugging link at the top right of the session header, beside the button that opens the right sidebar: green when connected, gray when not. Clicking it starts a connection; Chrome asks for permission once and every session reuses that link.",
+    "description": "Always shows the Chrome DevTools debugging link in the bottom-left sidebar footer, with a hover card showing the DSH MCP ↔ Chrome chain, CDP port, and process details. Click to connect; once allowed in Chrome, every DSH session shares that link.",
     "detail": "docs/DETAIL.md"
   },
   "label": "Chrome debug link"
