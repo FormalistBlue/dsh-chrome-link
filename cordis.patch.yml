@@ -1,0 +1,19 @@
+# Chrome DevTools 连接状态按钮。
+#
+# Host 半边在 /chrome-link 前缀路由下提供：
+#   GET  /chrome-link/status   —— 当前连接状态（不触发 Chrome 授权框）
+#   POST /chrome-link/connect  —— 触发一次 CDP 连接（Chrome 会弹一次授权框）
+#
+# 状态判定只看两样东西：Chrome 的 DevToolsActivePort、以及是否有 node 进程和该端口保持
+# ESTABLISHED 连接。不调用任何浏览器工具，所以轮询状态不会弹出授权框。
+- insert:
+    - id: chrome-link
+      name: '@local/dsh-chrome-link'
+      config:
+        routePrefix: /chrome-link
+        # 预热/连接用一个最便宜的浏览器工具：只列标签页，不新建、不切换。
+        toolName: mcp__chrome-devtools__list_pages
+        # 点按钮后等你在 Chrome 里点 Allow 的时间；超时只回一个可读错误。
+        connectTimeoutMs: 120000
+        # 状态缓存：同一秒内的多次轮询只探测一次。
+        statusCacheMs: 1500

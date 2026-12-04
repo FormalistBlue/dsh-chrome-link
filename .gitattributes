@@ -1,0 +1,12 @@
+# 换行符：统一按 LF 入库（Windows 上 core.autocrlf=true 会把检出内容改成 CRLF，
+# 同一个文件在不同机器上反复抖动；本仓库全是文本文件，固定 LF 最省事）
+* text=auto eol=lf
+
+# SVG 是文本，按文本处理（不要当二进制）
+*.svg text
+
+# 将来的位图按二进制处理，不做换行转换
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
